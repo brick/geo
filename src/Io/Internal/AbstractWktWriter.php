@@ -169,8 +169,8 @@ abstract class AbstractWktWriter
         $result = [];
 
         foreach ($compoundCurve as $curve) {
-            if ($curve instanceof LineString) {
-                // LineString does not need the LINESTRING keyword
+            if ($curve instanceof LineString && ! $curve->isEmpty()) {
+                // A non-empty LineString does not need the LINESTRING keyword
                 $result[] = '(' . $this->writeLineString($curve) . ')';
             } else {
                 // CircularString needs the CIRCULARSTRING keyword
@@ -186,7 +186,7 @@ abstract class AbstractWktWriter
         $result = [];
 
         foreach ($polygon as $ring) {
-            $result[] = '(' . $this->writeLineString($ring) . ')';
+            $result[] = $ring->isEmpty() ? 'EMPTY' : '(' . $this->writeLineString($ring) . ')';
         }
 
         return implode(',' . $this->prettyPrintSpace, $result);
@@ -197,7 +197,7 @@ abstract class AbstractWktWriter
         $result = [];
 
         foreach ($curvePolygon as $ring) {
-            if ($ring instanceof LineString) {
+            if ($ring instanceof LineString && ! $ring->isEmpty()) {
                 $result[] = '(' . $this->writeLineString($ring) . ')';
             } else {
                 $result[] = $this->doWrite($ring);
@@ -212,7 +212,7 @@ abstract class AbstractWktWriter
         $result = [];
 
         foreach ($multiPoint as $point) {
-            $result[] = $this->writePoint($point);
+            $result[] = $point->isEmpty() ? 'EMPTY' : $this->writePoint($point);
         }
 
         return implode(',' . $this->prettyPrintSpace, $result);
@@ -223,7 +223,7 @@ abstract class AbstractWktWriter
         $result = [];
 
         foreach ($multiLineString as $lineString) {
-            $result[] = '(' . $this->writeLineString($lineString) . ')';
+            $result[] = $lineString->isEmpty() ? 'EMPTY' : '(' . $this->writeLineString($lineString) . ')';
         }
 
         return implode(',' . $this->prettyPrintSpace, $result);
@@ -234,7 +234,7 @@ abstract class AbstractWktWriter
         $result = [];
 
         foreach ($multiPolygon as $polygon) {
-            $result[] = '(' . $this->writePolygon($polygon) . ')';
+            $result[] = $polygon->isEmpty() ? 'EMPTY' : '(' . $this->writePolygon($polygon) . ')';
         }
 
         return implode(',' . $this->prettyPrintSpace, $result);
@@ -256,7 +256,7 @@ abstract class AbstractWktWriter
         $result = [];
 
         foreach ($polyhedralSurface as $patch) {
-            $result[] = '(' . $this->writePolygon($patch) . ')';
+            $result[] = $patch->isEmpty() ? 'EMPTY' : '(' . $this->writePolygon($patch) . ')';
         }
 
         return implode(',' . $this->prettyPrintSpace, $result);
