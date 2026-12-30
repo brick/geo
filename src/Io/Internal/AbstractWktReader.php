@@ -194,19 +194,30 @@ abstract class AbstractWktReader
     /**
      * (x y, ...)
      * ((x, y), ...)
+     * EMPTY
+     *
+     * @param bool $allowEmptyPoints Whether the list can contain EMPTY points.
      *
      * @return Point[]
      */
-    private function readMultiPoint(WktParser $parser, CoordinateSystem $cs): array
+    private function readMultiPoint(WktParser $parser, CoordinateSystem $cs, bool $allowEmptyPoints = false): array
     {
+        if ($parser->matchOptionalEmpty()) {
+            return [];
+        }
+
         $parser->matchOpener();
         $points = [];
 
         do {
-            $hasExtraParentheses = $parser->matchOptionalOpener();
-            $points[] = $this->readPoint($parser, $cs);
-            if ($hasExtraParentheses) {
-                $parser->matchCloser();
+            if ($allowEmptyPoints && $parser->matchOptionalEmpty()) {
+                $points[] = new Point($cs);
+            } else {
+                $hasExtraParentheses = $parser->matchOptionalOpener();
+                $points[] = $this->readPoint($parser, $cs);
+                if ($hasExtraParentheses) {
+                    $parser->matchCloser();
+                }
             }
 
             $nextToken = $parser->getNextCloserOrComma();
@@ -267,18 +278,23 @@ abstract class AbstractWktReader
      */
     private function readMultiPointText(WktParser $parser, CoordinateSystem $cs): MultiPoint
     {
-        $points = $this->readMultiPoint($parser, $cs);
+        $points = $this->readMultiPoint($parser, $cs, allowEmptyPoints: true);
 
         return new MultiPoint($cs, ...$points);
     }
 
     /**
      * ((x y, ...), ...)
+     * EMPTY
      *
      * @return LineString[]
      */
     private function readMultiLineString(WktParser $parser, CoordinateSystem $cs): array
     {
+        if ($parser->matchOptionalEmpty()) {
+            return [];
+        }
+
         $parser->matchOpener();
         $lineStrings = [];
 

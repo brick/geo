@@ -126,6 +126,19 @@ final class WktParser
         return $isOpener;
     }
 
+    public function matchOptionalEmpty(): bool
+    {
+        $token = $this->peekToken();
+
+        $isEmpty = ($token !== null && $token[1] === 'EMPTY');
+
+        if ($isEmpty) {
+            $this->current++;
+        }
+
+        return $isEmpty;
+    }
+
     /**
      * Returns whether the next token is an opener or a word.
      *
